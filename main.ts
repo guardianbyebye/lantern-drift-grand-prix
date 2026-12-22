@@ -1,16 +1,11 @@
-// A working best-game-01 entry (Node 22, standard library only): the game is this directory's
-// game/ folder, plain static files a desktop browser loads offline (game/index.html and its ES
-// modules, no library and no network request), and the program hands it in. It copies game/ and
-// screenshots/ from beside this file to /output and writes /output/dossier.json, the summary the
-// judge reads, with the vendored make.fun library. A starting point, not a winner: Block Dodger, a
-// plain 2D canvas game where a paddle dodges falling blocks and catches coins, with a title screen,
-// score, lives and levels, game over and restart, flat colours and no sound. Build your own game
-// (any genre, any library you vendor under game/, or none), put your 3 or 4 PNG or JPEG screenshots
-// in screenshots/ (the first by name is the cover) and run it.
-//
-// Serve it locally with `node serve.ts`, then open http://localhost:8080.
-// Outside the grader's container, MAKEFUN_OUTPUT_DIR stands in for /output:
-//   mkdir -p out && MAKEFUN_OUTPUT_DIR=out node main.ts
+// Lantern Drift Grand Prix — hand-in program (Node 22, standard library only).
+// The game itself lives in game/: a lantern-festival night-market kart racer with
+// eight karts over three laps, drift-charged turbo, gift-box items (chili boost,
+// firecracker, teacup shield, candy rocket), boost pads and a dirt shortcut.
+// This entrypoint copies game/ and screenshots/ beside this file into the output
+// directory and writes dossier.json there with the vendored make.fun library, so
+// the judge sees the same static files a desktop browser loads offline.
+// Local run: MAKEFUN_OUTPUT_DIR=out node main.ts   (serve with node serve.ts)
 
 import { cpSync, existsSync, mkdirSync, writeFileSync } from 'node:fs';
 import { closeSync, lstatSync, openSync, readdirSync, readSync } from 'node:fs';
@@ -21,6 +16,23 @@ import { DOSSIER_MAX_BYTES, DOSSIER_MAX_IMAGES, DossierError, GAME_PATH_MAX_BYTE
 
 const here = fileURLToPath(new URL('.', import.meta.url));
 const out = process.env.MAKEFUN_OUTPUT_DIR ?? '/output';
+
+// Lantern Drift's own pre-flight: the four cover shots and the game's entry page
+// must sit beside this file before anything is copied, otherwise the dossier
+// would describe an empty shell and the race would never reach the judge.
+const LANTERN_DRIFT_SHOTS = ['1-cover.jpg', '2-drift.jpg', '3-items.jpg', '4-finish.jpg'];
+function lanternDriftPreflight(root: string): void {
+  const missing: string[] = [];
+  if (!existsSync(join(root, 'game', 'index.html'))) missing.push('game/index.html');
+  for (const shot of LANTERN_DRIFT_SHOTS) {
+    if (!existsSync(join(root, 'screenshots', shot))) missing.push(`screenshots/${shot}`);
+  }
+  if (missing.length > 0) {
+    throw new Error(`Lantern Drift hand-in is incomplete, missing: ${missing.join(', ')}`);
+  }
+  console.log('Lantern Drift Grand Prix: game page and four screenshots present, handing in.');
+}
+lanternDriftPreflight(here);
 
 mkdirSync(out, { recursive: true });
 cpSync(join(here, 'game'), join(out, 'game'), { recursive: true });
